@@ -12,4 +12,12 @@ public class Graph {
         Node n = new Node(adj, node[head]);
         node[head] = n;
     }
+
+    public Node getAdj(int v) {
+        return node[v];
+    }
+
+    public int getJumlahNode() {
+        return jumlahNode;
+    }
 }
