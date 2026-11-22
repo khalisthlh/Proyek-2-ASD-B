@@ -1,12 +1,12 @@
 public class Node {
-    private int data;
+    private int indeksMk;
     private Node next;
     
-    public Node (int dt, Node n) {
-        data = dt;
+    public Node (int iMk, Node n) {
+        indeksMk = iMk;
         next = n;
     }
     
-    public int getDt() { return data; }
+    public int getindeksMK() { return indeksMk; }
     public Node getNext() { return next; }
 }
