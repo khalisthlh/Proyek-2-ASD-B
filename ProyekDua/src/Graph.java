@@ -4,12 +4,12 @@ public class Graph {
     
     // method operasi
     public Graph(int n) {
-        jNode = n;
-        node = new Node[jNode];
+        jumlahNode = n;
+        node = new Node[jumlahNode];
     }
     
-    public void addAdj(int head, int adj, int jarak){
-        Node n = new Node(adj, jarak, node[head]);
+    public void addAdj(int head, int adj){
+        Node n = new Node(adj, node[head]);
         node[head] = n;
     }
 
@@ -25,7 +25,7 @@ public class Graph {
 
     private int inDegree(int v){
         int count = 0;
-        for (int i = 0; i < jNode; i++){
+        for (int i = 0; i < jumlahNode; i++){
             Node n = node[i];
             while (n != null){
                 if (n.getDt() == v)
@@ -37,13 +37,13 @@ public class Graph {
     }
 
     private int jumlahTetangga(int v){
-        boolean[] tetangga = new boolean[jNode];
+        boolean[] tetangga = new boolean[jumlahNode];
         Node n = node[v];
         while (n != null){
             tetangga[n.getDt()] = true;
             n = n.getNext();
         }
-        for (int i = 0; i < jNode; i++){
+        for (int i = 0; i < jumlahNode; i++){
             Node m = node[i];
             while (m != null){
                 if (m.getDt() == v)
@@ -53,7 +53,7 @@ public class Graph {
         }
         tetangga[v] = false;
         int count = 0;
-        for (int i = 0; i < jNode; i++) if (tetangga[i]) count++;
+        for (int i = 0; i < jumlahNode; i++) if (tetangga[i]) count++;
         return count;
     }
 }
