@@ -39,11 +39,7 @@ public class Graph {
         return node[v];
     }
 
-    /** 
-     * 
-     * 
-     * @return jumlah node (MK) pada graph 
-     */
+    /** @return jumlah node (MK) pada graph */
     public int getJumlahNode() {
         return jumlahNode;
     }
