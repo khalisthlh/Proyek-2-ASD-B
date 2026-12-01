@@ -11,15 +11,14 @@ public class Main {
     private static final String FILE_PRASYARAT = "data/prasyarat.csv";
 
     public static void main(String[] args) {
-        String pathMahasiswa;
+        String pathMahasiswa = "";
         if (args.length > 0 && !args[0].trim().isEmpty()) {
-            pathMahasiswa = args[0].trim();
+            pathMahasiswa = bersihkanInput(args[0]);
         } else {
             Scanner scanner = new Scanner(System.in);
-            System.out.print("Masukkan nama/path file mahasiswa (contoh: mhs_01.txt): ");
-            pathMahasiswa = scanner.nextLine().trim();
-            if (pathMahasiswa.isEmpty()) {
-                pathMahasiswa = "mhs_01.txt";
+            while (pathMahasiswa.isEmpty()) {
+                System.out.print("Masukkan nama/path file mahasiswa (contoh: mhs_01.txt): ");
+                pathMahasiswa = bersihkanInput(scanner.nextLine());
             }
             scanner.close();
         }
@@ -40,8 +39,20 @@ public class Main {
         tampilkanHasil(daftar, mhs, rekomendasi);
     }
 
+    private static String bersihkanInput(String input) {
+        if (input == null) {
+            return "";
+        }
+        String hasil = input.trim();
+        if (hasil.length() >= 2 && hasil.startsWith("\"") && hasil.endsWith("\"")) {
+            hasil = hasil.substring(1, hasil.length() - 1).trim();
+        }
+        return hasil;
+    }
+
     /**
-     * Mengevaluasi seluruh MK menggunakan Rekomendasi dan mencetak output ke konsol.
+     * Mengevaluasi seluruh MK menggunakan Rekomendasi dan mencetak output ke konsol
+     * dengan format kolom sejajar sesuai instruksi.
      */
     private static void tampilkanHasil(DaftarMatkul daftar, Mahasiswa mhs, Rekomendasi rekomendasi) {
         int n = daftar.getJumlah();
@@ -72,11 +83,19 @@ public class Main {
         if (jumlahBisa == 0) {
             System.out.println("- Tidak ada");
         } else {
+            // Hitung lebar kolom nama MK terpanjang agar kolom SKS tetap lurus
+            int lebarNama = 19;
+            for (int i = 0; i < jumlahBisa; i++) {
+                int panjang = daftar.getMatkul(bisaDiambil[i]).getNama().length();
+                if (panjang > lebarNama) {
+                    lebarNama = panjang;
+                }
+            }
+
             for (int i = 0; i < jumlahBisa; i++) {
                 Matkul mk = daftar.getMatkul(bisaDiambil[i]);
-                System.out.println((i + 1) + ". " + mk.getKode());
-                System.out.println(mk.getNama());
-                System.out.println(mk.getSks() + " SKS");
+                System.out.printf("%2d. %-6s %-" + lebarNama + "s %d SKS%n",
+                        i + 1, mk.getKode(), mk.getNama(), mk.getSks());
             }
         }
 
