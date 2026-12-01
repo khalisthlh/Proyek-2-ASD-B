@@ -1,5 +1,3 @@
-package ASD.CaseBase;
-
 public class DaftarMatkul {
     private Matkul[] daftar;
     private int jumlah;
@@ -52,4 +50,3 @@ public class DaftarMatkul {
         return -1;
     }
 }
-
