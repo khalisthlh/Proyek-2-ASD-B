@@ -1,5 +1,3 @@
-package ASD.CaseBase;
-
 public class Matkul {
     private String kode;
     private String nama;
@@ -35,4 +33,3 @@ public class Matkul {
         return ganjil == berikutnyaGanjil;
     }
 }
-
