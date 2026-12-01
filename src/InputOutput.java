@@ -12,14 +12,6 @@ public class InputOutput {
     private Graph graph;
     private Mahasiswa mahasiswa;
 
-    /**
-     * Membaca seluruh berkas input dan membangun objek DaftarMatkul, Graph, serta Mahasiswa.
-     *
-     * @param pathMatkul    path berkas matakuliah.csv
-     * @param pathPrasyarat path berkas prasyarat.csv
-     * @param pathMahasiswa path berkas data mahasiswa (mhs_xx.txt)
-     * @throws IOException jika salah satu berkas tidak ditemukan atau gagal dibaca
-     */
     public void bacaSemua(String pathMatkul, String pathPrasyarat, String pathMahasiswa) throws IOException {
         bacaMatakuliah(pathMatkul);
         int jumlahMk = daftarMatkul.getJumlah();
@@ -29,13 +21,6 @@ public class InputOutput {
         bacaMahasiswa(pathMahasiswa);
     }
 
-    /**
-     * Membaca berkas matakuliah.csv dan mengisi DaftarMatkul.
-     * Format kolom: kode_mk, nama_mk, sks, semester, ganjil/genap.
-     *
-     * @param path path berkas matakuliah.csv
-     * @throws IOException jika berkas gagal dibaca
-     */
     public void bacaMatakuliah(String path) throws IOException {
         daftarMatkul = new DaftarMatkul();
         File file = cariBerkas(path);
@@ -56,7 +41,6 @@ public class InputOutput {
                     continue;
                 }
 
-                // Lewati baris header jika kolom SKS bukan bilangan bulat
                 if (barisPertama) {
                     barisPertama = false;
                     if (!isAngka(kolom[2].trim())) {
@@ -75,13 +59,6 @@ public class InputOutput {
         }
     }
 
-    /**
-     * Membaca berkas prasyarat.csv dan menambahkan directed edge ke dalam Graph.
-     * Format kolom: mk_tujuan, mk_prasyarat.
-     *
-     * @param path path berkas prasyarat.csv
-     * @throws IOException jika berkas gagal dibaca
-     */
     public void bacaPrasyarat(String path) throws IOException {
         File file = cariBerkas(path);
 
@@ -101,40 +78,33 @@ public class InputOutput {
                     continue;
                 }
 
-                String mkTujuan = kolom[0].trim();
+                String kodePrasyarat = kolom[0].trim();
                 if (barisPertama) {
                     barisPertama = false;
-                    if (cariIndeksMk(mkTujuan) == -1) {
+                    if (cariIndeksMk(kodePrasyarat) == -1) {
                         continue;
                     }
                 }
 
-                int idxMk = cariIndeksMk(mkTujuan);
-                if (idxMk == -1) {
+                int idxPrasyarat = cariIndeksMk(kodePrasyarat);
+                if (idxPrasyarat == -1) {
                     continue;
                 }
 
                 for (int i = 1; i < kolom.length; i++) {
-                    String prasyarat = kolom[i].trim();
-                    if (prasyarat.isEmpty() || prasyarat.equals("-")) {
+                    String kodeTujuan = kolom[i].trim();
+                    if (kodeTujuan.isEmpty() || kodeTujuan.equals("-")) {
                         continue;
                     }
-                    int idxPrasyarat = cariIndeksMk(prasyarat);
-                    if (idxPrasyarat != -1) {
-                        graph.addAdj(idxMk, idxPrasyarat);
+                    int idxTujuan = cariIndeksMk(kodeTujuan);
+                    if (idxTujuan != -1 && !sudahAdaPrasyarat(idxTujuan, idxPrasyarat)) {
+                        graph.addAdj(idxTujuan, idxPrasyarat);
                     }
                 }
             }
         }
     }
 
-    /**
-     * Membaca berkas mhs_xx.txt untuk mengisi jenis semester berikutnya
-     * serta menandai MK yang sudah lulus pada objek Mahasiswa.
-     *
-     * @param path path berkas data mahasiswa
-     * @throws IOException jika berkas gagal dibaca
-     */
     public void bacaMahasiswa(String path) throws IOException {
         File file = cariBerkas(path);
 
@@ -166,10 +136,17 @@ public class InputOutput {
         }
     }
 
-    /**
-     * Mencari indeks MK berdasarkan kode (via DaftarMatkul.cariIndeks)
-     * maupun nama MK sebagai cadangan.
-     */
+    private boolean sudahAdaPrasyarat(int idxMk, int idxPrasyarat) {
+        Node p = graph.getAdj(idxMk);
+        while (p != null) {
+            if (p.getIndeksMk() == idxPrasyarat) {
+                return true;
+            }
+            p = p.getNext();
+        }
+        return false;
+    }
+
     private int cariIndeksMk(String kataKunci) {
         int idx = daftarMatkul.cariIndeks(kataKunci);
         if (idx != -1) {
@@ -183,26 +160,32 @@ public class InputOutput {
         return -1;
     }
 
-    /**
-     * Menyesuaikan lokasi berkas baik program dijalankan dari root repo maupun dari src/.
-     */
     private File cariBerkas(String path) {
         File f = new File(path);
         if (f.exists()) {
             return f;
         }
-        File fData = new File("data" + File.separator + path);
-        if (fData.exists()) {
-            return fData;
-        }
+
         File fParent = new File(".." + File.separator + path);
         if (fParent.exists()) {
             return fParent;
         }
-        File fParentData = new File(".." + File.separator + "data" + File.separator + path);
-        if (fParentData.exists()) {
-            return fParentData;
+
+        String namaFile = f.getName();
+        String[] kandidat = {
+            namaFile,
+            "data" + File.separator + namaFile,
+            ".." + File.separator + namaFile,
+            ".." + File.separator + "data" + File.separator + namaFile
+        };
+
+        for (int i = 0; i < kandidat.length; i++) {
+            File cek = new File(kandidat[i]);
+            if (cek.exists()) {
+                return cek;
+            }
         }
+
         return f;
     }
 
@@ -218,17 +201,14 @@ public class InputOutput {
         return true;
     }
 
-    /** @return objek DaftarMatkul hasil pembacaan berkas */
     public DaftarMatkul getDaftarMatkul() {
         return daftarMatkul;
     }
 
-    /** @return objek Graph hasil pembacaan berkas prasyarat */
     public Graph getGraph() {
         return graph;
     }
 
-    /** @return objek Mahasiswa hasil pembacaan berkas mahasiswa */
     public Mahasiswa getMahasiswa() {
         return mahasiswa;
     }
